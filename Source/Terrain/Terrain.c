@@ -310,6 +310,7 @@ int	i;
 		SafeDisposePtr((Ptr) gSplineList);
 		gSplineList = nil;
 	}
+	gNumSplines = 0;
 
 				/* NUKE WATER PATCH */
 

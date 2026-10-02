@@ -4,6 +4,9 @@
 #include <SDL.h>
 #include <SDL_opengl.h>
 #include <SDL_opengl_glext.h>
+#if USE_GLES2
+#include "gl1es.h"
+#endif
 #include <stdint.h>
 
 // Compatibility with old SDL versions.

@@ -116,7 +116,11 @@ void OGL_Boot(void)
 
 	int mkc = SDL_GL_MakeCurrent(gSDLWindow, gAGLContext);
 	GAME_ASSERT_MESSAGE(mkc == 0, SDL_GetError());
-	
+
+#if USE_GLES2
+	gl1_init();
+#endif
+
 	
 			/* SEE IF SUPPORT 1024x1024 TEXTURES */
 
@@ -129,11 +133,16 @@ void OGL_Boot(void)
 			/* GET GL PROCEDURES */
 			// Necessary on Windows
 
+#if USE_GLES2
+	gGlActiveTextureProc = gl1_ActiveTexture;
+	gGlClientActiveTextureProc = gl1_ClientActiveTexture;
+#else
 	gGlActiveTextureProc = (PFNGLACTIVETEXTUREPROC) SDL_GL_GetProcAddress("glActiveTexture");
 	GAME_ASSERT(gGlActiveTextureProc);
 
 	gGlClientActiveTextureProc = (PFNGLCLIENTACTIVETEXTUREARBPROC) SDL_GL_GetProcAddress("glClientActiveTexture");
 	GAME_ASSERT(gGlClientActiveTextureProc);
+#endif
 
 	OGL_CheckError();
 }
@@ -1312,9 +1321,13 @@ OGLLightDefType	*lights;
 			/* SETUP STANDARD PERSPECTIVE CAMERA */
 	else
 	{
+		float fov = gGameView.fov;
+		if (gCurrentAspectRatio < 4.0f / 3.0f)		// narrower than 4:3 (1:1 handhelds): keep the 4:3 width, grow vertically
+			fov = 2.0f * atanf(tanf(fov * .5f) * (4.0f / 3.0f) / gCurrentAspectRatio);
+
 		OGL_SetGluPerspectiveMatrix(
 				&gViewToFrustumMatrix,		// projection
-				gGameView.fov,				// our version uses radians for FOV (unlike GLU)
+				fov,						// our version uses radians for FOV (unlike GLU)
 				gCurrentAspectRatio,
 				gGameView.hither,
 				gGameView.yon);

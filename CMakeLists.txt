@@ -68,6 +68,9 @@ add_subdirectory(extern/Pomme)
 find_package(SDL2 REQUIRED COMPONENTS main)
 find_package(OpenGL REQUIRED)
 
+# OpenGL ES 2.0 instead of desktop OpenGL (Source/GLES): for the PortMaster handhelds
+option(USE_GLES2 "Draw with OpenGL ES 2.0 (no libGL linked)" OFF)
+
 #------------------------------------------------------------------------------
 # GAME SOURCES
 #------------------------------------------------------------------------------
@@ -80,6 +83,10 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.h.in ${GAME_SRCDIR}/Hea
 file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS ${GAME_SRCDIR}/*.c ${GAME_SRCDIR}/*.cpp)
 
 file(GLOB_RECURSE GAME_HEADERS CONFIGURE_DEPENDS ${GAME_SRCDIR}/*.h)
+
+if(NOT USE_GLES2)
+	list(FILTER GAME_SOURCES EXCLUDE REGEX "/GLES/")
+endif()
 
 set(GAME_ALL_SOURCES
 	${GAME_SOURCES}
@@ -96,8 +103,10 @@ source_group(TREE ${GAME_SRCDIR} PREFIX "" FILES ${GAME_ALL_SOURCES})
 set(GAME_LIBRARIES
 	Pomme
 	${SDL2_LIBRARIES}
-	OpenGL::GL
 )
+if(NOT USE_GLES2)
+	list(APPEND GAME_LIBRARIES OpenGL::GL)
+endif()
 
 if(WIN32)
 	# "WIN32" here is equivalent to /SUBSYSTEM:WINDOWS for MSVC
@@ -126,6 +135,7 @@ target_include_directories(${GAME_TARGET} PRIVATE
 	${OPENGL_INCLUDE_DIR}
 	extern/Pomme/src
 	${GAME_SRCDIR}/Headers
+	${GAME_SRCDIR}/GLES
 )
 
 
@@ -138,7 +148,8 @@ add_compile_definitions(
 )
 
 target_compile_definitions(${GAME_TARGET} PRIVATE
-	GL_SILENCE_DEPRECATION)
+	GL_SILENCE_DEPRECATION
+	USE_GLES2=$<BOOL:${USE_GLES2}>)
 
 if(NOT MSVC)
 	target_compile_options(${GAME_TARGET} PRIVATE
