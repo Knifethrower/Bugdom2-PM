@@ -80,15 +80,15 @@ const InputBinding kDefaultInputBindings[NUM_CONTROL_NEEDS] =
 	[kNeed_CameraMode] =
 	{
 		.key = { SDL_SCANCODE_RETURN },
-		.pad = { CB(RIGHTSTICK) },
+		.pad = { CB(RIGHTSTICK), CAPLUS(TRIGGERRIGHT) },
 		.mouseButton = SDL_BUTTON_X2,
 	},
 
 	[kNeed_CameraLeft] = { .key = { SDL_SCANCODE_COMMA } },
 	[kNeed_CameraRight] = { .key = { SDL_SCANCODE_PERIOD } },
 
-	[kNeed_CameraLeftPrecise] = { .pad = { CAMINUS(RIGHTX) } },
-	[kNeed_CameraRightPrecise] = { .pad = { CAPLUS(RIGHTX) } },
+	[kNeed_CameraLeftPrecise] = { .pad = { CAMINUS(RIGHTX), CB(LEFTSHOULDER) } },
+	[kNeed_CameraRightPrecise] = { .pad = { CAPLUS(RIGHTX), CB(RIGHTSHOULDER) } },
 
 	// -----------------------------------------------------------
 	// Non-remappable UI bindings below

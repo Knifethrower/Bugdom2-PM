@@ -254,25 +254,24 @@ static void UpdateControllerInputNeeds(void)
 				{
 					pressed = true;
 					actuation = 1;
+					analogRaw = 1;
 				}
 			}
 			else if (type == kInputTypeAxisPlus || type == kInputTypeAxisMinus)
 			{
 				int16_t axis = SDL_GameControllerGetAxis(controllerInstance, pb->id);
+				float axisRaw;
 				if (type == kInputTypeAxisPlus)
-					analogRaw = axis * (1.0f / 32767.0f);
+					axisRaw = axis * (1.0f / 32767.0f);
 				else
-					analogRaw = axis * (1.0f / -32768.0f);
+					axisRaw = axis * (1.0f / -32768.0f);
 
-				if (analogRaw < 0)
-					analogRaw = 0;
+				analogRaw = SDL_max(analogRaw, axisRaw);		// strongest of all bindings (never below 0)
 
-				GAME_DEBUGASSERT(analogRaw >= 0);
-
-				if (analogRaw >= deadZoneFrac)
+				if (axisRaw >= deadZoneFrac)
 				{
 					pressed = true;
-					float pastDeadZone = analogRaw - deadZoneFrac / (1.0f - deadZoneFrac);
+					float pastDeadZone = axisRaw - deadZoneFrac / (1.0f - deadZoneFrac);
 					actuation = SDL_max(actuation, pastDeadZone);
 				}
 			}

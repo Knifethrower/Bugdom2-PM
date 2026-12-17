@@ -156,11 +156,13 @@ retryVideo:
 	// Init joystick subsystem
 	{
 		SDL_Init(SDL_INIT_GAMECONTROLLER);
+#if !USE_GLES2		// PortMaster provides the controller mappings
 		auto gamecontrollerdbPath8 = (dataPath / "System" / "gamecontrollerdb.txt").u8string();
 		if (-1 == SDL_GameControllerAddMappingsFromFile((const char*)gamecontrollerdbPath8.c_str()))
 		{
 			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, PROJECT_FULL_NAME, "Couldn't load gamecontrollerdb.txt!", gSDLWindow);
 		}
+#endif
 	}
 
 	// Set fullscreen mode from prefs
